@@ -1,4 +1,5 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import pino from 'pino';
@@ -6,6 +7,18 @@ import { HttpError } from './http-error.js';
 import { WhatsAppSession } from './whatsapp.js';
 
 const ROOT_DIR = path.resolve(import.meta.dirname, '..');
+
+// Load <project>/.env when present. Variables already set in the process
+// environment (for example by PM2) take precedence over values in the file.
+const ENV_FILE = path.join(ROOT_DIR, '.env');
+if (existsSync(ENV_FILE)) {
+  try {
+    process.loadEnvFile(ENV_FILE);
+  } catch (err) {
+    console.error(`Could not load ${ENV_FILE}: ${err.message}`);
+  }
+}
+
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '127.0.0.1';
 const AUTH_DB_PATH = process.env.AUTH_DB_PATH
