@@ -35,8 +35,6 @@ const route = (handler) => (req, res, next) => {
   Promise.resolve(handler(req, res, next)).catch(next);
 };
 
-// Every /api route requires the shared key. Static files carry no secrets and
-// are served without it.
 app.use('/api', (req, res, next) => {
   const provided = req.get('x-api-key') ?? '';
   const digest = sha256(provided);
